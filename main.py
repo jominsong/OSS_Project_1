@@ -242,6 +242,8 @@ class Game:
         if self.hunt_frames > 0:
             self.power = min(POWER_MAX, self.power + len(killed))
 
+        heal_hits = pygame.sprite.spritecollide(self.player, self.heal_items, True)
+        self.lives = min(START_LIVES, self.lives + len(heal_hits))
         self.lives -= len(pygame.sprite.spritecollide(self.player, self.enemies, True))
 
         # 화면 아래로 지나간 적은 없앨 것.
