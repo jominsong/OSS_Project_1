@@ -99,3 +99,19 @@ class Enemy(pygame.sprite.Sprite):
 
     def update(self):
         self.rect.y += self.speed
+
+class HealItem(pygame.sprite.Sprite):
+    def __init__(self, x, y):
+        super().__init__()
+        self.image = pygame.Surface((24,24), pygame.SRCALPHA)
+
+        pygame.draw.circle(self.image, (255, 50, 80), (7,7), 6)
+        pygame.draw.circle(self.image, (255, 50, 80), (17, 7), 6)
+        pygame.draw.polygon(self.image, (255, 50, 80), [(2,9), (22,9), (12,22)])
+
+        self.rect = self.image.get_rect(center=(x,y))
+
+        def update(self):
+            self.rect.y += 2
+            if self.rect.top > HEIGHT:
+                self.kill()
