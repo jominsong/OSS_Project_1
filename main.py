@@ -5,7 +5,7 @@ import sys
 import pygame
 
 from settings import (
-    WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
+    DIFFICULTY_SETTINGS, WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, FIRE_INTERVAL, HUNT_SECONDS, POWER_MAX, BULLET_SPREAD,
     WAVE_CHANCE_BASE, WAVE_CHANCE_PER_POWER, WAVE_CHANCE_MAX,
     BOSS_SECONDS, BOSS_BULLET_DAMAGE, BOSS_SCORE_PER_DAMAGE, PLAYER_HITBOX, HIT_INVINCIBLE_FRAMES,
@@ -46,7 +46,6 @@ class Game:
         self.clock = pygame.time.Clock()
         self.font = pygame.font.Font(None, 32)
         self.big_font = pygame.font.Font(None, 72)
-        pygame.time.set_timer(SPAWN_ENEMY, ENEMY_SPAWN_MS)
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
         self.hud_shade = pygame.Surface((WIDTH, HUD_HEIGHT), pygame.SRCALPHA)  # 둘째 줄(POWER)까지 덮도록 높이 70
@@ -54,12 +53,20 @@ class Game:
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
         self.high_score = load_high_score()
+        self.difficulty_items = ("Easy", "Normal", "Hard")
+        self.difficulty_index = 1
+        self.difficulty = "Normal"
         self.running = True
         self.on_title = True  # True 면 시작 화면, SPACE 를 누르면 False 가 되며 게임 시작
         self.reset()
 
     def reset(self):
         """새 판을 시작한다. 스프라이트·점수·생명을 처음 상태로 되돌린다."""
+        
+        difficulty_config = DIFFICULTY_SETTINGS[self.difficulty]
+        pygame.time.set_timer(SPAWN_ENEMY, difficulty_config["enemy_spawn_ms"])
+        pygame.event.clear(SPAWN_ENEMY)
+
         self.all_sprites = pygame.sprite.Group()  # 화면에 그릴 모든 스프라이트
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
@@ -118,7 +125,12 @@ class Game:
         if self.boss:
             return
         wave_chance = min(WAVE_CHANCE_MAX, WAVE_CHANCE_BASE + WAVE_CHANCE_PER_POWER * self.power)
-        enemy = WaveEnemy() if random.random() < wave_chance else Enemy()
+        
+        difficulty_config = DIFFICULTY_SETTINGS[self.difficulty]
+        speed_min = difficulty_config["enemy_speed_min"]
+        speed_max = difficulty_config["enemy_speed_max"]
+
+        enemy = WaveEnemy(speed_min, speed_max) if random.random() < wave_chance else Enemy(speed_min, speed_max)
         self.enemies.add(enemy)
         self.all_sprites.add(enemy)
 
@@ -180,14 +192,24 @@ class Game:
             self.fire_bullet()
             self.fire_cooldown = FIRE_INTERVAL
 
+    
     def handle_title_event(self, event):
-        """시작 화면의 입력: SPACE 면 새 판 시작, ESC 면 종료. (적 생성·발사 없음)"""
+        """시작 화면에서 난이도를 선택하고 게임을 시작한다."""
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_SPACE:
+            if event.key == pygame.K_UP:
+                self.difficulty_index = (self.difficulty_index - 1) % len(self.difficulty_items)
+
+            elif event.key == pygame.K_DOWN:
+                self.difficulty_index = (self.difficulty_index + 1) % len(self.difficulty_items)
+
+            elif event.key == pygame.K_SPACE:
+                self.difficulty = self.difficulty_items[self.difficulty_index]
                 self.on_title = False
                 self.reset()
+
             elif event.key == pygame.K_ESCAPE:
                 self.running = False
+
 
     def handle_pause_event(self, event):
         """일시정지 중의 입력: ↑/↓ 로 고르고 Enter 로 실행, ESC 면 이어서 진행."""
@@ -386,17 +408,38 @@ class Game:
             self.draw_text(label, self.font, YELLOW if selected else WHITE, center=(cx, 300 + i * 50))
         self.draw_text("UP/DOWN + ENTER   ESC : Resume", self.font, WHITE, center=(cx, 540))
 
+    
     def draw_title(self):
-        """시작 화면: 게임 이름, 플레이어 그림, 조작 안내, 깜빡이는 시작 안내."""
+        """시작 화면: 게임 이름, 난이도 선택, 조작 안내."""
         cx = WIDTH // 2
         self.screen.blit(self.dark_shade, (0, 0))
-        self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 150))
-        self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 270)))
-        controls = ("ARROW KEYS : Move", "SPACE : Shoot", "R : Restart", "ESC : Quit")
+
+        self.draw_text(TITLE, self.big_font, YELLOW, center=(cx, 80))
+        self.screen.blit(self.player.image, self.player.image.get_rect(center=(cx, 170)))
+
+        # 난이도 선택 메뉴
+        self.draw_text("SELECT DIFFICULTY", self.font, WHITE, center=(cx, 230))
+
+        for i, item in enumerate(self.difficulty_items):
+            selected = i == self.difficulty_index
+            label = f"> {item} <" if selected else item
+            color = YELLOW if selected else WHITE
+            self.draw_text(label, self.font, color, center=(cx, 275 + i * 40))
+
+        # 조작 안내
+        controls = (
+            "UP / DOWN : Select Difficulty",
+            "LEFT / RIGHT : Move",
+            "SPACE : Shoot",
+            "R : Restart / ESC : Quit"
+        )
+
         for i, line in enumerate(controls):
-            self.draw_text(line, self.font, WHITE, center=(cx, 370 + i * 34))
-        if pygame.time.get_ticks() // 500 % 2 == 0:  # 0.5초마다 깜빡임
+            self.draw_text(line, self.font, WHITE, center=(cx, 400 + i * 30))
+
+        if pygame.time.get_ticks() // 500 % 2 == 0:
             self.draw_text("Press SPACE to start", self.font, YELLOW, center=(cx, 540))
+
 
     def draw_game_over(self):
         """게임 오버 화면. self.game_over 가 True 일 때 draw() 가 부른다."""

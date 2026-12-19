@@ -84,3 +84,22 @@ YELLOW = (255, 220, 0)
 RED = (230, 50, 50)
 HUD_SHADE = (0, 0, 0, 140)
 GAME_OVER_SHADE = (0, 0, 0, 170)
+
+# 난이도 설정
+DIFFICULTY_SETTINGS = {
+    "Easy": {
+        "enemy_speed_min": 2,
+        "enemy_speed_max": 3,
+        "enemy_spawn_ms": 800,
+    },
+    "Normal": {
+        "enemy_speed_min": 3,
+        "enemy_speed_max": 5,
+        "enemy_spawn_ms": 500,
+    },
+    "Hard": {
+        "enemy_speed_min": 5,
+        "enemy_speed_max": 7,
+        "enemy_spawn_ms": 300,
+    },
+}
