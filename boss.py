@@ -6,7 +6,7 @@ import pygame
 from entities import load_frame
 from settings import (
     WIDTH, HEIGHT, BOSS_FRAME, BOSS_SPEED, BOSS_Y, BOSS_ENTER_SPEED,
-    BOSS_BULLET_RADIUS,
+    BOSS_BULLET_RADIUS, BOSS_MAX_HP,
 )
 
 # 탄 색: (안쪽 색, 테두리 색). 초록 탄은 패링으로 튕겨낼 수 있다(다음 커밋에서 추가).
@@ -69,7 +69,7 @@ class BossBullet(pygame.sprite.Sprite):
 
 
 class Boss(pygame.sprite.Sprite):
-    """화면 위에서 내려와 좌우로 왕복하며 탄막을 쏘는 보스. 체력이 없어서 죽지 않고, 제한시간이 끝나면 사라진다."""
+    """화면 위에서 내려와 좌우로 왕복하며 탄막을 쏘는 보스. 체력이 0이 되거나 제한시간이 끝나면 사라진다."""
 
     def __init__(self):
         super().__init__()
@@ -77,7 +77,17 @@ class Boss(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(midbottom=(WIDTH // 2, 0))  # 화면 위 바깥에서 시작
         self.direction = 1
         self.age = 0  # 자리를 잡은 뒤 지난 프레임. 탄막 패턴의 시간표 기준
+        self.max_hp = BOSS_MAX_HP
+        self.hp = self.max_hp
 
+    def take_damage(self, damage):
+        """데미지를 받으면 체력을 감소시킨다."""
+        self.hp = max(0, self.hp - damage)
+
+    @property
+    def defeated(self):
+        """보스의 체력이 0인지 확인한다."""
+        return self.hp <= 0
     @property
     def entering(self):
         """아직 자리를 잡으러 내려오는 중인가."""

@@ -277,7 +277,7 @@ class Game:
         self.tick_parry()
         if self.boss:
             self.boss_frames -= 1
-            if self.boss_frames <= 0:
+            if self.boss.defeated or self.boss_frames <= 0:
                 self.end_boss()
         elif self.hunt_frames <= 0:
             self.start_boss()
@@ -296,9 +296,11 @@ class Game:
                     self.hit_cooldown = HIT_INVINCIBLE_FRAMES
 
     def damage_boss(self, amount):
-        """보스에게 데미지를 준다. 보스는 죽지 않고, 준 데미지만큼만 점수가 오른다."""
+        """보스의 체력을 감소시키고 실제 데미지만큼 점수를 올린다."""
         if self.boss and amount > 0:
-            self.score += amount * BOSS_SCORE_PER_DAMAGE
+            actual_damage = min(amount, self.boss.hp)
+            self.boss.take_damage(actual_damage)
+            self.score += actual_damage * BOSS_SCORE_PER_DAMAGE
 
     def start_boss(self):
         self.boss = Boss()
@@ -306,8 +308,8 @@ class Game:
         self.boss_frames = BOSS_SECONDS * FPS
         self.hunt_frames = 0  # 사냥 구간은 끝난 상태 유지: 파워업 레벨이 고정된 채로 보스전에 들어간다
 
-    def end_boss(self):
-        """보스전을 끝낸다(제한시간이 다 됐을 때). 파워업을 비우고 사냥 구간을 새로 시작한다."""
+        def end_boss(self):
+            """보스 체력이 0이 되거나 제한시간이 끝나면 사냥 구간을 새로 시작한다."""
         self.boss.kill()
         self.boss = None
         self.boss_frames = 0
@@ -351,6 +353,8 @@ class Game:
         self.draw_text(f"LIVES: {self.lives}", self.font, WHITE, topright=(WIDTH - 10, 10))
         self.draw_text(f"SCORE: {self.score}", self.font, WHITE, topleft=(10, 10))
         self.draw_hunt_timer()
+        self.draw_boss_hp()
+
         self.draw_text(f"POWER: {self.power}/{POWER_MAX}", self.font, YELLOW if self.power else WHITE, topleft=(10, 38))
         if self.parry_cooldown == 0:
             self.draw_text("PARRY(Z): READY", self.font, (80, 220, 255), topright=(WIDTH - 10, 38))
@@ -363,6 +367,27 @@ class Game:
             self.draw_pause()
         pygame.display.flip()
 
+    def draw_boss_hp(self):
+        """보스의 현재 체력을 체력 바로 표시한다."""
+        if not self.boss:
+            return
+
+        bar_width = 200
+        bar_height = 14
+        x = (WIDTH - bar_width) // 2
+        y = HUD_HEIGHT + 8
+
+        hp_ratio = self.boss.hp / self.boss.max_hp
+        hp_width = int(bar_width * hp_ratio)
+
+        pygame.draw.rect(self.screen, (60, 60, 60),
+                         (x, y, bar_width, bar_height))
+
+        pygame.draw.rect(self.screen, RED,
+                         (x, y, hp_width, bar_height))
+
+        pygame.draw.rect(self.screen, WHITE,
+                         (x, y, bar_width, bar_height), 2)
     def draw_hunt_timer(self):
         """화면 위 가운데에 사냥 구간(보스전 중엔 보스전) 남은 시간(초)을 그린다. 5초 이하면 빨간색."""
         if self.boss:
