@@ -5,7 +5,7 @@ import random
 import pygame
 
 from settings import (
-    ASSET_DIR, WIDTH, HEIGHT,
+    ASSET_DIR, WIDTH, HEIGHT, HUD_HEIGHT,
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
@@ -52,7 +52,7 @@ class Background:
 
 
 class Player(pygame.sprite.Sprite):
-    """화면 아래쪽에서 좌우로 움직이는 플레이어 비행기."""
+    """상하좌우로 움직이는 플레이어 비행기."""
 
     def __init__(self):
         super().__init__()
@@ -65,8 +65,14 @@ class Player(pygame.sprite.Sprite):
             self.rect.x -= PLAYER_SPEED
         if keys[pygame.K_RIGHT]:
             self.rect.x += PLAYER_SPEED
+        if keys[pygame.K_UP]:
+            self.rect.y -= PLAYER_SPEED
+        if keys[pygame.K_DOWN]:
+            self.rect.y += PLAYER_SPEED
         self.rect.left = max(self.rect.left, 0)
         self.rect.right = min(self.rect.right, WIDTH)
+        self.rect.top = max(self.rect.top, HUD_HEIGHT)
+        self.rect.bottom = min(self.rect.bottom, HEIGHT)
 
     def shoot(self):
         """플레이어 위쪽 가운데에서 출발하는 총알 하나를 만들어 돌려준다."""

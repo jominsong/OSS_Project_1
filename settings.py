@@ -6,6 +6,7 @@ WIDTH = 480
 HEIGHT = 640
 FPS = 60
 TITLE = "Vertical Shooter"
+HUD_HEIGHT = 70
 
 # 파일 위치 (이 파일이 있는 폴더 기준)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
