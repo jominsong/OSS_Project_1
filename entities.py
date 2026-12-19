@@ -5,7 +5,7 @@ import random
 import pygame
 
 from settings import (
-    ASSET_DIR, WIDTH, HEIGHT,
+    ASSET_DIR, WIDTH, HEIGHT, HUD_HEIGHT,
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
@@ -71,7 +71,7 @@ class Player(pygame.sprite.Sprite):
             self.rect.y += PLAYER_SPEED
         self.rect.left = max(self.rect.left, 0)
         self.rect.right = min(self.rect.right, WIDTH)
-        self.rect.top = max(self.rect.top, 0)
+        self.rect.top = max(self.rect.top, HUD_HEIGHT)
         self.rect.bottom = min(self.rect.bottom, HEIGHT)
 
     def shoot(self):
