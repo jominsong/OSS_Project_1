@@ -75,6 +75,7 @@ BOSS_SCORE_PER_DAMAGE = 1  # 보스에게 준 데미지 1당 점수. 보스는 �
 # 게임 규칙
 START_LIVES = 10  # 스타터는 3. 적을 놓치면 파워업도 깎여서 넉넉하게 10 으로 늘림
 SCORE_PER_ENEMY = 10
+HEAL_DROP_CHANCE = 0.1
 
 # 색 (R, G, B) / 반투명 막 (R, G, B, 투명도)
 WHITE = (255, 255, 255)

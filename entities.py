@@ -111,7 +111,7 @@ class HealItem(pygame.sprite.Sprite):
 
         self.rect = self.image.get_rect(center=(x,y))
 
-        def update(self):
-            self.rect.y += 2
-            if self.rect.top > HEIGHT:
-                self.kill()
+    def update(self):
+        self.rect.y += 2
+        if self.rect.top > HEIGHT:
+            self.kill()
