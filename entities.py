@@ -52,7 +52,7 @@ class Background:
 
 
 class Player(pygame.sprite.Sprite):
-    """화면 아래쪽에서 좌우로 움직이는 플레이어 비행기."""
+    """상하좌우로 움직이는 플레이어 비행기."""
 
     def __init__(self):
         super().__init__()
@@ -65,6 +65,10 @@ class Player(pygame.sprite.Sprite):
             self.rect.x -= PLAYER_SPEED
         if keys[pygame.K_RIGHT]:
             self.rect.x += PLAYER_SPEED
+        if keys[pygame.K_UP]:
+            self.rect.y -= PLAYER_SPEED
+        if keys[pygame.K_DOWN]:
+            self.rect.y += PLAYER_SPEED
         self.rect.left = max(self.rect.left, 0)
         self.rect.right = min(self.rect.right, WIDTH)
 
