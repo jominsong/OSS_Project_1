@@ -5,7 +5,7 @@ import random
 import pygame
 
 from settings import (
-    ASSET_DIR, WIDTH, HEIGHT,
+    ASSET_DIR, WIDTH, HEIGHT, HUD_HEIGHT,
     PLAYER_FRAME, BULLET_FRAME, ENEMY_FRAMES,
     BACKGROUND_IMAGE, CLOUDS_IMAGE, BACKGROUND_SCALE, BACKGROUND_SPEED, CLOUDS_SPEED,
     PLAYER_SPEED, BULLET_SPEED, ENEMY_SPEED_MIN, ENEMY_SPEED_MAX,
@@ -52,7 +52,7 @@ class Background:
 
 
 class Player(pygame.sprite.Sprite):
-    """화면 아래쪽에서 좌우로 움직이는 플레이어 비행기."""
+    """상하좌우로 움직이는 플레이어 비행기."""
 
     def __init__(self):
         super().__init__()
@@ -65,8 +65,14 @@ class Player(pygame.sprite.Sprite):
             self.rect.x -= PLAYER_SPEED
         if keys[pygame.K_RIGHT]:
             self.rect.x += PLAYER_SPEED
+        if keys[pygame.K_UP]:
+            self.rect.y -= PLAYER_SPEED
+        if keys[pygame.K_DOWN]:
+            self.rect.y += PLAYER_SPEED
         self.rect.left = max(self.rect.left, 0)
         self.rect.right = min(self.rect.right, WIDTH)
+        self.rect.top = max(self.rect.top, HUD_HEIGHT)
+        self.rect.bottom = min(self.rect.bottom, HEIGHT)
 
     def shoot(self):
         """플레이어 위쪽 가운데에서 출발하는 총알 하나를 만들어 돌려준다."""
@@ -99,3 +105,22 @@ class Enemy(pygame.sprite.Sprite):
 
     def update(self):
         self.rect.y += self.speed
+
+
+class HealItem(pygame.sprite.Sprite):
+    """플레이어가 획득하면 생명을 1 회복하는 아이템."""
+
+    def __init__(self, x, y):
+        super().__init__()
+        self.image = pygame.Surface((24,24), pygame.SRCALPHA)
+
+        pygame.draw.circle(self.image, (255, 50, 80), (7,7), 6)
+        pygame.draw.circle(self.image, (255, 50, 80), (17, 7), 6)
+        pygame.draw.polygon(self.image, (255, 50, 80), [(2,9), (22,9), (12,22)])
+
+        self.rect = self.image.get_rect(center=(x,y))
+
+    def update(self):
+        self.rect.y += 2
+        if self.rect.top > HEIGHT:
+            self.kill()

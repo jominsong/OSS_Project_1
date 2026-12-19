@@ -5,14 +5,14 @@ import sys
 import pygame
 
 from settings import (
-    DIFFICULTY_SETTINGS, WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
+    DIFFICULTY_SETTINGS, WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE, HUD_HEIGHT,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY, FIRE_INTERVAL, HUNT_SECONDS, POWER_MAX, BULLET_SPREAD,
     WAVE_CHANCE_BASE, WAVE_CHANCE_PER_POWER, WAVE_CHANCE_MAX,
     BOSS_SECONDS, BOSS_BULLET_DAMAGE, BOSS_SCORE_PER_DAMAGE, PLAYER_HITBOX, HIT_INVINCIBLE_FRAMES,
     PARRY_FRAMES, PARRY_COOLDOWN, PARRY_REACH, PARRY_BLAST_RADIUS, REFLECT_SPEED, BOSS_REFLECT_DAMAGE,
-    WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE,
+    WHITE, YELLOW, RED, HUD_SHADE, GAME_OVER_SHADE, HEAL_DROP_CHANCE,
 )
-from entities import Background, Player, Enemy
+from entities import Background, Player, Enemy, HealItem
 from enemies import WaveEnemy
 from boss import Boss
 
@@ -48,7 +48,7 @@ class Game:
         self.big_font = pygame.font.Font(None, 72)
         self.background = Background()
         # 밝은 배경 위에서도 글자가 보이도록 깔아 줄 반투명 어두운 막
-        self.hud_shade = pygame.Surface((WIDTH, 70), pygame.SRCALPHA)  # 둘째 줄(POWER)까지 덮도록 높이 70
+        self.hud_shade = pygame.Surface((WIDTH, HUD_HEIGHT), pygame.SRCALPHA)  # 둘째 줄(POWER)까지 덮도록 높이 70
         self.hud_shade.fill(HUD_SHADE)
         self.dark_shade = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)  # 시작·게임 오버 화면용
         self.dark_shade.fill(GAME_OVER_SHADE)
@@ -70,6 +70,7 @@ class Game:
         self.all_sprites = pygame.sprite.Group()  # 화면에 그릴 모든 스프라이트
         self.bullets = pygame.sprite.Group()
         self.enemies = pygame.sprite.Group()
+        self.heal_items = pygame.sprite.Group()
         self.boss_bullets = pygame.sprite.Group()  # 보스가 쏜 탄 (일반 적·내 총알과 별도 그룹)
         self.player = Player()
         self.player.image.set_alpha(255)  # 맞았을 때 깜빡이는 효과를 되돌림 (그림은 캐시되어 공유됨)
@@ -250,13 +251,21 @@ class Game:
         self.update_autofire(keys)
         self.bullets.update()
         self.enemies.update()
+        self.heal_items.update()
 
         hits = pygame.sprite.groupcollide(self.bullets, self.enemies, True, True)
         killed = {enemy for enemies in hits.values() for enemy in enemies}  # 총알 둘이 한 적을 맞혀도 한 번만 셈
         self.score += len(killed) * SCORE_PER_ENEMY  # 일반 적 점수는 파워업과 상관없이 항상 같음
+        for enemy in killed:
+            if random.random() < HEAL_DROP_CHANCE:
+                item = HealItem(enemy.rect.centerx, enemy.rect.centery)
+                self.heal_items.add(item)
+                self.all_sprites.add(item)
         if self.hunt_frames > 0:
             self.power = min(POWER_MAX, self.power + len(killed))
 
+        heal_hits = pygame.sprite.spritecollide(self.player, self.heal_items, True)
+        self.lives = min(START_LIVES, self.lives + len(heal_hits))
         self.lives -= len(pygame.sprite.spritecollide(self.player, self.enemies, True))
 
         # 화면 아래로 지나간 적은 없앨 것.

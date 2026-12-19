@@ -6,6 +6,7 @@ WIDTH = 480
 HEIGHT = 640
 FPS = 60
 TITLE = "Vertical Shooter"
+HUD_HEIGHT = 70
 
 # 파일 위치 (이 파일이 있는 폴더 기준)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -75,6 +76,7 @@ BOSS_SCORE_PER_DAMAGE = 1  # 보스에게 준 데미지 1당 점수. 보스는 �
 # 게임 규칙
 START_LIVES = 10  # 스타터는 3. 적을 놓치면 파워업도 깎여서 넉넉하게 10 으로 늘림
 SCORE_PER_ENEMY = 10
+HEAL_DROP_CHANCE = 0.1
 
 # 색 (R, G, B) / 반투명 막 (R, G, B, 투명도)
 WHITE = (255, 255, 255)
