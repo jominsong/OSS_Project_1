@@ -100,9 +100,10 @@ class Enemy(pygame.sprite.Sprite):
     def update(self):
         self.rect.y += self.speed
 
+
 class HealItem(pygame.sprite.Sprite):
     """플레이어가 획득하면 생명을 1 회복하는 아이템."""
-    
+
     def __init__(self, x, y):
         super().__init__()
         self.image = pygame.Surface((24,24), pygame.SRCALPHA)
